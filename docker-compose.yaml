@@ -1,19 +1,18 @@
 services:
   bot:
-    image: govdbot/govd:main
+    build: .
+    image: govd-custom:latest
     container_name: bot
     restart: unless-stopped
     networks:
       - govd-network
+      - shared-net
     env_file:
       - .env
     volumes:
       - ./private:/app/private
       - ./logs:/app/logs
       - ./downloads:/app/downloads
-    ports:
-      - "${METRICS_PORT-}:8080"
-      - "${PROFILER_PORT-}:6060"
     depends_on:
       db:
         condition: service_healthy
@@ -25,7 +24,7 @@ services:
     environment:
       POSTGRES_DB: govd
       POSTGRES_USER: govd
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: antaniparablinda
     volumes:
       - db:/var/lib/postgresql
     networks:
@@ -42,3 +41,5 @@ volumes:
 networks:
   govd-network:
     driver: bridge
+  shared-net:
+    external: true
